@@ -1,0 +1,71 @@
+name: Refresh and publish crude monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 05 * * *'
+  push:
+    paths:
+      - '.github/workflows/refresh.yml'
+
+concurrency:
+  group: crude-monitor-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Organize source data
+        run: |
+          mkdir -p data
+          for file in eia_weekly.csv jodi_monthly.csv monthly_intake.csv vintage.json weekly_metrics.csv; do
+            if [ -f "$file" ] && [ ! -e "data/$file" ]; then
+              git mv "$file" "data/$file"
+            fi
+          done
+          if [ ! -f .gitignore ]; then
+            printf '.venv/\n__pycache__/\n*.pyc\n.DS_Store\n' > .gitignore
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Refresh from EIA and JODI
+        run: |
+          if ! python build.py --refresh; then
+            echo '::warning::The latest data could not be downloaded. Rebuilding the saved edition.'
+            python build.py
+          fi
+      - name: Commit refreshed data and outputs
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh public oil data and dashboard'
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
