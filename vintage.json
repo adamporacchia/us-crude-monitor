@@ -1,0 +1,11 @@
+{
+  "retrieved_on": "2026-11-26",
+  "eia_through": "2026-11-20",
+  "jodi_through": "2026-09",
+  "eia_base": "https://www.eia.gov/dnav/pet/hist_xls/",
+  "jodi_page": "https://www.jodidata.org/oil/database/data-downloads.aspx",
+  "jodi_files": [
+    "https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2025.csv",
+    "https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/primaryyear2026.csv"
+  ]
+}
