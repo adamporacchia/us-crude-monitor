@@ -1,6 +1,6 @@
 {
-  "retrieved_on": "2026-12-01",
-  "eia_through": "2026-11-20",
+  "retrieved_on": "2026-12-03",
+  "eia_through": "2026-11-27",
   "jodi_through": "2026-09",
   "eia_base": "https://www.eia.gov/dnav/pet/hist_xls/",
   "jodi_page": "https://www.jodidata.org/oil/database/data-downloads.aspx",
